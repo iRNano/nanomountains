@@ -1,0 +1,278 @@
+.md-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0b1220;
+  color: #e2e8f0;
+  font: 13px/1.35 system-ui, -apple-system, sans-serif;
+}
+.md-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.md-error {
+  color: #fca5a5;
+  padding: 8px 12px;
+  margin: 0;
+}
+
+/* --- labels in 3D ------------------------------------------------------ */
+.md-label,
+.md-ev-tag {
+  font: 600 12px/1.2 system-ui, sans-serif;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.85);
+  border-left: 3px solid;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  transform: translateY(-130%);
+}
+.md-ev-tag {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.md-ev-tag.is-selected {
+  opacity: 1;
+  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.md-loading {
+  color: #cbd5e1;
+}
+
+/* --- caption ------------------------------------------------------------ */
+.md-caption {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(15, 23, 42, 0.7);
+  padding: 8px 12px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.md-caption strong {
+  font-size: 15px;
+}
+
+/* --- buttons ------------------------------------------------------------ */
+.md-btn {
+  font: inherit;
+  color: #f8fafc;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.md-btn:hover:not(:disabled) {
+  background: #273449;
+}
+.md-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* --- event card --------------------------------------------------------- */
+.md-card {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 280px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #334155;
+  border-top: 4px solid;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  animation: md-pop 0.18s ease-out;
+}
+@keyframes md-pop {
+  from { transform: translateY(6px); opacity: 0; }
+}
+.md-card h3 {
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+.md-card p {
+  margin: 0 0 8px;
+  color: #cbd5e1;
+}
+.md-card-kind {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.md-card-sub {
+  color: #94a3b8;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.md-unavailable {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: #cbd5e1;
+}
+.md-unavailable code {
+  background: #1e293b;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #f8fafc;
+}
+.md-card-close {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  color: #94a3b8;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.md-card-img {
+  width: 100%;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.md-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+}
+.md-card dt {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.md-card dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.md-card-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #94a3b8;
+}
+
+/* --- timeline ----------------------------------------------------------- */
+.md-timeline {
+  position: relative;
+  padding: 8px 12px 6px;
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+  user-select: none;
+}
+.md-tl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.md-tl-stats {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+}
+.md-tl-stats strong {
+  color: #f8fafc;
+  font-size: 15px;
+}
+.md-speed {
+  font: inherit;
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 0 6px;
+}
+.md-profile {
+  display: block;
+  width: 100%;
+  height: 72px;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.md-profile:focus-visible {
+  box-shadow: 0 0 0 2px #38bdf8;
+  border-radius: 4px;
+}
+.md-profile-area { fill: #1e293b; }
+.md-profile-done { fill: rgba(239, 68, 68, 0.18); }
+.md-profile-line { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
+.md-profile-cursor { stroke: #ef4444; stroke-width: 2; }
+.md-tl-events {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 22px;
+  height: 72px;
+  pointer-events: none;
+}
+.md-tl-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid #0f172a;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* bigger invisible tap target */
+.md-tl-dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.md-tl-dot.is-selected {
+  box-shadow: 0 0 0 3px #f8fafc;
+}
+.md-tl-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* --- phones: card becomes a bottom sheet ------------------------------- */
+@media (max-width: 640px) {
+  .md-card {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 8px;
+    width: auto;
+    max-height: 55%;
+  }
+  .md-tl-stats {
+    gap: 8px;
+    font-size: 12px;
+  }
+}

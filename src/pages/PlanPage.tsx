@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import MountainMap, { type MapStop } from '../components/MountainMap'
+import { type MapStop } from '../components/MountainMap'
+import MountainView from '../components/MountainView'
 import { POI_ICON } from '../data/poiIcons'
 import { getMountain } from '../data/mountains'
 import { decodePlan, encodePlan, loadPlan, savePlan, uid } from '../data/plans'
 import type { ClimbPlan, CrewRole, Meal, Trail } from '../data/types'
+import { loadImportedGpx, planEvents, routeFor, trailWithImport } from '../lib/route'
 
 const TABS = ['Itinerary', 'Crew', 'Gear', 'Meals'] as const
 type Tab = (typeof TABS)[number]
@@ -29,7 +31,15 @@ export default function PlanPage() {
     if (plan) savePlan(plan)
   }, [plan])
 
-  const trail = mountain?.trails.find((t) => t.id === plan?.trailId) ?? mountain?.trails[0]
+  const baseTrail = mountain?.trails.find((t) => t.id === plan?.trailId) ?? mountain?.trails[0]
+  const imported = useMemo(
+    () => (mountain && baseTrail ? loadImportedGpx(mountain.id, baseTrail.id) : undefined),
+    [mountain, baseTrail],
+  )
+  const trail = baseTrail && trailWithImport(baseTrail, imported)
+  const route = useMemo(() => (baseTrail ? routeFor(baseTrail, imported) : undefined), [baseTrail, imported])
+  const events = useMemo(() => (plan && baseTrail ? planEvents(plan, baseTrail) : []), [plan, baseTrail])
+  const [clickedEventId, setClickedEventId] = useState<string>()
   const itinerary = useMemo(
     () => [...(plan?.itinerary ?? [])].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)),
     [plan?.itinerary],
@@ -38,6 +48,15 @@ export default function PlanPage() {
     () => itinerary.filter((i) => i.poiId).map((i) => ({ poiId: i.poiId!, badge: `D${i.day} ${i.time}` })),
     [itinerary],
   )
+
+  // Several events can share a POI (e.g. dinner and camp), so remember which one was tapped.
+  const selectedEventId = useMemo(() => {
+    if (!selectedPoiId) return null
+    const clicked = events.find((e) => e.id === clickedEventId)
+    if (clicked?.data?.poiId === selectedPoiId) return clicked.id!
+    const item = itinerary.find((i) => i.poiId === selectedPoiId)
+    return item ? `it-${item.id}` : (events.find((e) => e.data?.poiId === selectedPoiId)?.id ?? null)
+  }, [selectedPoiId, clickedEventId, events, itinerary])
 
   const togglePlay = () => {
     if (playing) {
@@ -64,7 +83,7 @@ export default function PlanPage() {
     return () => clearInterval(timer)
   }, [playing, stops])
 
-  if (!mountain || !trail) return <p className="page">Mountain not found. <Link to="/">Back</Link></p>
+  if (!mountain || !trail || !route) return <p className="page">Mountain not found. <Link to="/">Back</Link></p>
   if (!plan) {
     return (
       <p className="page">
@@ -243,12 +262,24 @@ export default function PlanPage() {
           </section>
         )}
       </aside>
-      <MountainMap
+      <MountainView
         mountain={mountain}
         trail={trail}
         stops={stops}
         selectedPoiId={selectedPoiId}
         onSelectPoi={(p) => setSelectedPoiId(p.id)}
+        route={route}
+        events={events}
+        selectedEventId={selectedEventId}
+        onEventClick={(ev) => {
+          setClickedEventId(ev.id)
+          setSelectedPoiId(ev.data?.poiId as string | undefined)
+        }}
+        onEvent={(ev) => {
+          setClickedEventId(ev.id)
+          setSelectedPoiId(ev.data?.poiId as string | undefined)
+        }}
+        onEventClose={() => setSelectedPoiId(undefined)}
       />
     </div>
   )

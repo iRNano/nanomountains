@@ -141,7 +141,24 @@ table.grid tr.hl td { background: #fff4ee; }
 }
 
 @media print {
-  .topbar, .map-wrap, .actions, .tabs, button { display: none !important; }
+  .topbar, .map-wrap, .actions, .tabs, .gpx-import, button { display: none !important; }
   .split { display: block; height: auto; }
   .panel { overflow: visible; }
 }
+
+/* Map / 3D diorama toggle */
+.view-switch {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
+  display: flex; background: var(--panel); border-radius: 8px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); overflow: hidden;
+}
+.view-switch button { border: none; border-radius: 0; }
+.view-switch button.active { background: var(--forest); color: #fff; }
+.view-loading { display: grid; place-content: center; height: 100%; background: #0b1220; color: #cbd5e1; }
+.view-wrap .md-root { position: absolute; inset: 0; }
+/* diorama caption sits under the view switch */
+.view-wrap .md-caption { top: 56px; }
+.gpx-import { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0 0.8rem; }
+.gpx-import input[type='file'] { display: none; }
+.gpx-import label { border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.7rem; cursor: pointer; background: var(--panel); font-size: 0.9rem; }
+.gpx-import label:hover { border-color: var(--forest); }
+.error { color: #b42318; font-size: 0.85rem; }

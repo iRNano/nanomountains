@@ -1,0 +1,36 @@
+{
+  "name": "Mt. Pulag",
+  "summit_elevation_m": 2926.0,
+  "sources": [
+    "src/data/mountains.ts (hand-placed approximation)"
+  ],
+  "status": "draft",
+  "points": [
+    {
+      "id": "summit",
+      "type": "summit",
+      "label": "Summit",
+      "lat": 16.5964,
+      "lon": 120.8869
+    },
+    {
+      "id": "jumpoff",
+      "type": "jumpoff",
+      "label": "Jump-off",
+      "lat": 16.5641,
+      "lon": 120.9062
+    },
+    {
+      "id": "registration",
+      "type": "registration",
+      "label": "DENR Visitor Center",
+      "lat": 16.5575,
+      "lon": 120.9095
+    }
+  ],
+  "build": {
+    "buffer_m": 1500,
+    "resolution_m": 30,
+    "vertical_exaggeration": 1.5
+  }
+}

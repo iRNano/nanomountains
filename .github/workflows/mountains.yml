@@ -1,0 +1,46 @@
+name: Mountain bundles
+
+on:
+  pull_request:
+    paths: ["mountains/**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r pipeline/requirements.txt && npm i -g @gltf-transform/cli
+
+      - name: Find changed mountains
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            slugs=$(git diff --name-only origin/${{ github.base_ref }}... -- mountains/ \
+                    | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          else
+            slugs=$(ls mountains | tr '\n' ' ')
+          fi
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+
+      - name: Build + validate (reviewed mountains only)
+        run: |
+          fail=0
+          for s in ${{ steps.changed.outputs.slugs }}; do
+            [ -f "mountains/$s/config.json" ] || continue
+            python pipeline/run.py "$s" --draco | tee "run-$s.log" || fail=1
+          done
+          exit $fail
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mountain-bundles
+          path: |
+            public/mountains/
+            run-*.log
