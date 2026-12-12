@@ -17,7 +17,17 @@
     { "id": "marlboro", "osm": "node/4917828421", "kind": "camp", "name": "Marlboro Country campsite", "note": "Water source about 20 m up the trail (Pinoy Mountaineer)." },
     { "id": "halsema-view", "osm": "node/1914649483", "kind": "viewpoint", "name": "Viewpoint over Halsema Highway" },
     { "id": "tawangan-jumpoff", "osm": "node/5234245922", "kind": "jumpoff", "name": "Tawangan jump-off (Brgy. Tawangan, Kabayan)", "note": "Pinoy Mountaineer names the jump-off Sitio Labang, Brgy. Tawangan." },
-    { "id": "lusod-jumpoff", "osm": "node/3485894423", "kind": "jumpoff", "name": "Lusod jump-off (Kabayan)" }
+    { "id": "lusod-jumpoff", "osm": "node/3485894423", "kind": "jumpoff", "name": "Lusod Trail jump-off (Sitio Napo, Balete, Kayapa)" },
+    { "id": "lusod-spring", "osm": "node/5219366725", "kind": "water", "name": "Spring (Lusod Trail)" },
+    { "id": "lusod-hut", "osm": "node/5219366724", "kind": "shelter", "name": "Trail hut (Lusod Trail)", "note": "Mapped in OSM as a wilderness hut. Lakwatsero's group (2019) overnighted at a bunkhouse in Sitio Balete on this stretch." },
+    { "id": "lusod-shed-1", "osm": "node/5219432021", "kind": "shelter", "name": "Waiting shed (Lusod Trail)" },
+    { "id": "lusod-shed-2", "osm": "node/5219431923", "kind": "shelter", "name": "Upper waiting shed (Lusod Trail)" },
+    { "id": "ambaguio-town", "osm": "node/4420597677", "kind": "registration", "name": "Ambaguio, Nueva Vizcaya (register at the Municipal Hall)", "note": "Groups register at the Ambaguio Municipal Hall before the jeep ride to the trailhead (Lakwatsero, 2019). The map point is the town centre." },
+    { "id": "ambaguio-trailhead", "osm": "way/444596623@start", "kind": "jumpoff", "name": "Ambaguio trailhead (Bayombong–Ambaguio Road)" },
+    { "id": "lihlit", "osm": "node/9404368510", "kind": "village", "name": "Lihlit" },
+    { "id": "napo", "osm": "node/9404377026", "kind": "village", "name": "Napo (Ambaguio)", "note": "Usual first-night camp on the Ambaguio trail (Bulusok Mountaineers, 2010)." },
+    { "id": "tinoc-trailhead", "osm": "way/834581398@start", "kind": "jumpoff", "name": "Tinoc trailhead (Tinoc–Pulag Trail, Tinoc, Ifugao)" },
+    { "id": "ta-aw", "osm": "node/8258054425", "kind": "village", "name": "Ta-aw" }
   ],
   "trails": [
     {
@@ -65,12 +75,60 @@
     },
     {
       "id": "lusod",
-      "name": "Lusod Trail (Kabayan)",
+      "name": "Lusod Trail (from Napo, Kayapa)",
       "duration": "not published",
-      "summary": "From Lusod, Kabayan, joining Ambangeg above Camp 2. No published itinerary found yet.",
-      "before": ["dvc"],
+      "summary": "Upper half of the Ambaguio trail, from the jump-off at Sitio Napo, Brgy. Balete, Kayapa, through mossy forest to the Ambangeg trail. Leeches are common (Hiking Project). No published itinerary found yet.",
       "expect": ["lusod-jumpoff", "lusod-junction", "summit"],
       "legs": [{ "relation": 4847664, "reverse": true }, { "relation": 3625651 }]
+    },
+    {
+      "id": "ambaguio-ambangeg",
+      "name": "Ambaguio–Ambangeg traverse",
+      "duration": "2 days to the grassland via Napo",
+      "summary": "The longest approach, about 24 km from Ambaguio, Nueva Vizcaya, through Napo and the Lusod Trail; down Ambangeg to Babadak.",
+      "before": ["ambaguio-town"],
+      "expect": ["ambaguio-trailhead", "lusod-jumpoff", "lusod-junction", "summit", "camp2", "ranger"],
+      "legs": [
+        {
+          "ways": [444596623, 444596624, 444336011, 444336010, 884479378, 884479377, 884479404, 1376956106, 1376956107, 1101220262, 1101220263, 884479398, 70084105, 942191793, 1167961460, 1167961459, 942191794, 942195759, 942195758],
+          "from": 7743488080, "to": 3485894423
+        },
+        { "relation": 4847664, "reverse": true },
+        { "relation": 3625651 },
+        { "relation": 3625651, "reverse": true }
+      ]
+    },
+    {
+      "id": "ambaguio-akiki",
+      "name": "Ambaguio–Akiki traverse",
+      "duration": "2–3 days",
+      "summary": "From Ambaguio, Nueva Vizcaya, via Napo and the Lusod Trail to the summit, then down the Akiki trail to Kabayan. Published as about 32 km; the mapped route starts further out, at the end of the OSM Ambaguio trail on the Bayombong–Ambaguio Road.",
+      "before": ["ambaguio-town"],
+      "expect": ["ambaguio-trailhead", "lusod-jumpoff", "lusod-junction", "summit", "marlboro", "eddet", "akiki-jumpoff"],
+      "legs": [
+        {
+          "ways": [444596623, 444596624, 444336011, 444336010, 884479378, 884479377, 884479404, 1376956106, 1376956107, 1101220262, 1101220263, 884479398, 70084105, 942191793, 1167961460, 1167961459, 942191794, 942195759, 942195758],
+          "from": 7743488080, "to": 3485894423
+        },
+        { "relation": 4847664, "reverse": true },
+        { "relation": 3625651 },
+        { "relation": 3625649, "reverse": true }
+      ]
+    },
+    {
+      "id": "tinoc",
+      "name": "Tinoc Trail (via Tawangan)",
+      "duration": "3 days / 2 nights (guide rate)",
+      "summary": "From Tinoc, Ifugao, along the Tinoc–Pulag Trail to the Tawangan jump-off, then up the Tawangan trail. Listed by the park as a 3-day guided route; rarely climbed, so check trail status with the park first.",
+      "expect": ["tinoc-trailhead", "tawangan-jumpoff", "camp3", "summit"],
+      "legs": [
+        {
+          "ways": [834581398, 230982341, 834581397, 834629627, 538604185, 230979935, 1527512835, 1527512834, 834217456, 230979933, 834217455, 444339370, 444339369, 366614114, 366611147, 888226596, 366608157, 609239021, 365646897],
+          "from": 5213308767, "to": 3696509769
+        },
+        { "ways": [320168585, 365632754, 365638785, 365646897], "reverse": true },
+        { "ways": [28489053] }
+      ]
     }
   ]
 }

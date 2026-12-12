@@ -1,0 +1,6 @@
+# The Python terrain pipeline runs locally; Vercel only builds the Vite app.
+pipeline
+mountains
+scripts
+.venv
+dist
