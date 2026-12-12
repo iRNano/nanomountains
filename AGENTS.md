@@ -39,6 +39,8 @@ public/mountains/index.json      catalog of all built mountains
 
 ## Setup
 ```bash
-pip install -r pipeline/requirements.txt
+python -m pip install -r pipeline/requirements.txt   # Windows: py -m pip ...
 npm install
 ```
+On Windows, run the scripts with `py` (e.g. `py pipeline/run.py pulag`) or use `npm run terrain -- <slug>`.
+`python` may be the Microsoft Store alias that only prints "Python was not found".
