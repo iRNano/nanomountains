@@ -6,7 +6,10 @@ A Philippine mountain guide with a pre-climb planner for clubs and groups.
 - **Plan your climb** from a mountain page: itinerary pinned to POIs, climb crew and roles, group vs individual gear, and meal planning, all shown on the same 3D view.
 - **Fly the itinerary** steps the camera through each stop in order, so the whole group can see the climb during the pre-climb meeting.
 - **3D diorama** (Map / 3D diorama toggle): a three.js model of the mountain and its area of responsibility, with the trail or an imported GPX track on a playable timeline. POIs, itinerary stops and meals are events you can tap for details.
-- **GPX import** on the mountain page replaces the hand-placed trail on both views, with real timings when the GPX has timestamps.
+- **GPX import** on the mountain page replaces the trail line on both views, with real timings when the GPX has timestamps.
+- **Several trails per mountain** (Mt. Pulag: Ambangeg, Akiki–Ambangeg, Akiki–Tawangan, Tawangan–Ambangeg, Lusod), each with its POIs listed by km along the trail.
+- **Published itineraries**: each trail starts with a default itinerary from a published source (Pinoy Mountaineer, Transit Pinas, Two Monkeys Travel Group), credited with a link. Pick another from the dropdown, use the starter template, or start a custom one.
+- **Pin a stop on the trail**: click the trail on the map or the 3D diorama to drop a pin, name it, and add it to the itinerary.
 
 This is a prototype. Plans are saved in the browser and shared by link (the plan is encoded in the URL); there is no backend yet.
 
@@ -37,6 +40,8 @@ Open http://localhost:5173.
 src/
   data/types.ts        Mountain, Trail, Poi, ClimbPlan types
   data/mountains.ts    Mountain data (one entry per mountain)
+  data/generated/      Trails + POIs per mountain, written by pipeline/osm_trails.py
+  data/itineraries/    Published itineraries per trail, with their sources
   data/plans.ts        Plan storage, share links, BMC-style starter plan
   components/MountainMap.tsx   The reusable 3D mountain view (MapLibre)
   components/MountainView.tsx  Map / 3D diorama toggle (diorama is lazy-loaded)
@@ -82,9 +87,14 @@ directly on Windows, use `py pipeline/run.py ...`.
 
 `run.py` refuses to build until a human sets `"status": "reviewed"` in `mountains/<id>/config.json`
 (use `--allow-draft` for a preview build). The configs for Pulag and Batulao are drafts with
-coordinates from OpenStreetMap and waypoints.ph (URLs in each `config.json`), and an auto-generated
-AOR around the trail. Replace the AOR with the official boundary. Pulag's DENR Visitor Center is in
-Bokod, about 9 km from the summit, so it is a map POI but not a pipeline point.
+coordinates from OpenStreetMap and waypoints.ph (URLs in each `config.json`). Pulag's AOR is the
+official Mt. Pulag protected area boundary from [Protected Planet](https://www.protectedplanet.net/5215)
+(WDPA 5215, 116 km²); Batulao's is still an auto-generated draft around the trail. The terrain
+covers the AOR and every trail. Pulag's DENR Visitor Center is in Bokod, about 9 km from the
+summit, so it is a "before the trail" stop on the map but not on the 3D track.
+
+Trails come from OpenStreetMap ids listed in `mountains/<id>/trails.json`: run
+`py pipeline/osm_trails.py <id>` to regenerate them (see `AGENTS.md`).
 
 In VS Code, run `/add-mountain <name>` in Copilot Chat to have the **mountain-scout** agent research and
 scaffold a new mountain, then hand off to **mountain-builder**. See `AGENTS.md`.

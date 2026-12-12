@@ -162,3 +162,29 @@ table.grid tr.hl td { background: #fff4ee; }
 .gpx-import label { border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.7rem; cursor: pointer; background: var(--panel); font-size: 0.9rem; }
 .gpx-import label:hover { border-color: var(--forest); }
 .error { color: #b42318; font-size: 0.85rem; }
+
+/* Trails, itineraries and pins */
+.trail-picker { display: grid; gap: 4px; }
+.trail-picker button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; }
+.trail-picker button.active { border-color: var(--accent); background: #fff4ee; }
+.trail-summary { font-size: 0.9rem; margin: 0.3rem 0; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #e8efe9; color: var(--forest); font-size: 0.72rem; font-weight: 600; vertical-align: middle; }
+.itinerary-list li { display: flex; align-items: center; gap: 0.5rem; }
+.itinerary-list button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; }
+.notice { display: flex; align-items: center; gap: 0.5rem; background: #fff8e6; border: 1px solid #f5d28a; border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.notice span { flex: 1; }
+.source-select { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.source-select select { flex: 1; font-weight: 400; }
+.source-card { font-size: 0.85rem; margin: 0.4rem 0 0.6rem; }
+.pin-bar { margin-bottom: 0.4rem; }
+.pin-bar button.active { border-color: var(--accent); background: #fff4ee; }
+.pin-form { display: grid; gap: 0.4rem; border: 1px solid var(--accent); background: #fff8f4; border-radius: 10px; padding: 0.6rem; margin: 0.4rem 0 0.8rem; }
+.pin-form input[type='number'] { width: 3.5rem; flex: none; }
+.pin-form input[type='time'] { flex: none; }
+.pin-form button.primary { padding: 0.35rem 0.8rem; }
+.map-hint {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600;
+}
+.poi-marker.kind-pin { border-color: var(--accent); }
+.picking .poi-marker { pointer-events: none; }

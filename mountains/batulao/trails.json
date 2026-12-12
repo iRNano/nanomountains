@@ -1,0 +1,21 @@
+{
+  "pois": [
+    { "id": "jumpoff", "osm": "node/661099448", "kind": "jumpoff", "name": "Jump-off (New Trail)" },
+    { "id": "peak1", "osm": "node/662722025", "kind": "viewpoint", "name": "Peak 1" },
+    { "id": "peak2", "osm": "node/662722024", "kind": "viewpoint", "name": "Peak 2" },
+    { "id": "peak3", "osm": "node/662722015", "kind": "viewpoint", "name": "Peak 3" },
+    { "id": "peak4", "osm": "node/662722014", "kind": "viewpoint", "name": "Peak 4" },
+    { "id": "peak5", "osm": "node/662722013", "kind": "viewpoint", "name": "Peak 5" },
+    { "id": "camp", "osm": "node/662722021", "kind": "camp", "name": "Camp 1" },
+    { "id": "summit", "osm": "node/332020556", "kind": "summit", "name": "Summit", "elevation": 811 }
+  ],
+  "trails": [
+    {
+      "id": "new-trail",
+      "name": "New Trail",
+      "duration": "3–4 hrs to summit",
+      "expect": ["jumpoff", "summit"],
+      "legs": [{ "ways": [188934007, 885765978, 188934002, 51822351, 188933993] }]
+    }
+  ]
+}

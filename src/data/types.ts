@@ -7,7 +7,10 @@ export type PoiKind =
   | 'camp'
   | 'water'
   | 'viewpoint'
+  | 'junction'
   | 'summit'
+  /** a spot the user dropped on the trail */
+  | 'pin'
 
 export interface Poi {
   id: string
@@ -17,16 +20,43 @@ export interface Poi {
   /** meters above sea level */
   elevation: number
   note?: string
+  /** where the coordinate comes from (e.g. an OpenStreetMap URL) */
+  source?: string
+}
+
+/** A POI as it sits on one trail. */
+export interface TrailPoi extends Poi {
+  /** km from the trail's start; undefined for stops before the trail (e.g. registration in town) */
+  km?: number
+}
+
+/** A published, timed itinerary for one trail. */
+export interface ItineraryPreset {
+  id: string
+  name: string
+  /** group, club or site that published it */
+  group: string
+  author?: string
+  url: string
+  /** when it was published or last updated, as the source shows it */
+  date: string
+  note?: string
+  items: Omit<ItineraryItem, 'id'>[]
 }
 
 export interface Trail {
   id: string
   name: string
-  /** ordered from jump-off to summit */
+  /** ordered from jump-off to summit (or to the exit, for a traverse) */
   path: LngLat[]
-  pois: Poi[]
-  /** typical one-way hiking time, e.g. "4–6 hrs to summit" */
+  /** stops along the trail in order, then stops before it (registration in town) */
+  pois: TrailPoi[]
+  /** typical hiking time, e.g. "4–6 hrs to summit" */
   duration: string
+  summary?: string
+  /** first is the default */
+  itineraries: ItineraryPreset[]
+  sources: string[]
 }
 
 export interface Mountain {
@@ -42,7 +72,9 @@ export interface Mountain {
   pitch: number
   bearing: number
   trails: Trail[]
-  /** true while trail/POI coordinates are hand-placed approximations */
+  /** every POI on the mountain, so traverse itineraries can point at either trail */
+  pois: Poi[]
+  /** true until a human has reviewed the trail and POI coordinates */
   approximate: boolean
 }
 
@@ -87,6 +119,9 @@ export interface Meal {
   poiId?: string
 }
 
+/** 'starter' and 'custom' are built in; anything else is an ItineraryPreset id. */
+export type ItinerarySource = string
+
 export interface ClimbPlan {
   id: string
   title: string
@@ -95,6 +130,12 @@ export interface ClimbPlan {
   date: string
   crew: CrewMember[]
   itinerary: ItineraryItem[]
+  /** which itinerary the plan started from */
+  itinerarySource?: ItinerarySource
+  /** true once the user changed the itinerary after picking it */
+  itineraryEdited?: boolean
+  /** spots the user dropped on the trail; usable like POIs */
+  pins?: Poi[]
   gear: GearItem[]
   meals: Meal[]
 }

@@ -1,10 +1,11 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import MountainView from '../components/MountainView'
 import { parseGpx, type GpxData } from '../components/diorama/gpx'
 import { POI_ICON } from '../data/poiIcons'
-import { getMountain } from '../data/mountains'
-import { listPlans, newPlan, savePlan } from '../data/plans'
+import { getMountain, getTrail } from '../data/mountains'
+import { CUSTOM, listPlans, newPlan, savePlan, STARTER } from '../data/plans'
+import type { ItinerarySource } from '../data/types'
 import { pathLengthKm } from '../lib/geo'
 import {
   loadImportedGpx, poiEventId, poiEvents, routeFor, saveImportedGpx, trailWithImport,
@@ -13,14 +14,18 @@ import {
 export default function MountainPage() {
   const { mountainId } = useParams()
   const navigate = useNavigate()
+  const [search, setSearch] = useSearchParams()
   const mountain = getMountain(mountainId)
-  const [trailId, setTrailId] = useState(mountain?.trails[0].id)
   const [selectedPoiId, setSelectedPoiId] = useState<string>()
   const [gpxError, setGpxError] = useState<string>()
   // latest import/reset this session; otherwise read what was saved earlier
   const [justImported, setJustImported] = useState<{ key: string; data?: GpxData }>()
 
-  const baseTrail = mountain?.trails.find((t) => t.id === trailId) ?? mountain?.trails[0]
+  const baseTrail = mountain && getTrail(mountain, search.get('trail') ?? undefined)
+  const setTrailId = (id: string) => {
+    setSelectedPoiId(undefined)
+    setSearch({ trail: id }, { replace: true })
+  }
   const importKey = `${mountain?.id}/${baseTrail?.id}`
   const imported = useMemo(() => {
     if (!mountain || !baseTrail) return undefined
@@ -29,9 +34,13 @@ export default function MountainPage() {
   }, [mountain, baseTrail, importKey, justImported])
   const route = useMemo(() => (baseTrail ? routeFor(baseTrail, imported) : undefined), [baseTrail, imported])
   const events = useMemo(() => (baseTrail ? poiEvents(baseTrail) : []), [baseTrail])
+  const trail = useMemo(() => baseTrail && trailWithImport(baseTrail, imported), [baseTrail, imported])
+  const otherTrails = useMemo(
+    () => mountain?.trails.filter((t) => t.id !== baseTrail?.id) ?? [],
+    [mountain, baseTrail],
+  )
 
-  if (!mountain || !baseTrail || !route) return <p className="page">Mountain not found. <Link to="/">Back</Link></p>
-  const trail = trailWithImport(baseTrail, imported)
+  if (!mountain || !baseTrail || !trail || !route) return <p className="page">Mountain not found. <Link to="/">Back</Link></p>
   const plans = listPlans(mountain.id)
 
   const importGpx = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -53,8 +62,8 @@ export default function MountainPage() {
     setJustImported({ key: importKey, data: undefined })
   }
 
-  const startPlan = () => {
-    const plan = newPlan(mountain)
+  const startPlan = (source?: ItinerarySource) => {
+    const plan = newPlan(mountain, baseTrail, source)
     savePlan(plan)
     navigate(`/mountains/${mountain.id}/plans/${plan.id}`)
   }
@@ -70,16 +79,31 @@ export default function MountainPage() {
         <p>{mountain.summary}</p>
 
         {mountain.trails.length > 1 && (
-          <select value={trail.id} onChange={(e) => setTrailId(e.target.value)}>
-            {mountain.trails.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-          </select>
+          <>
+            <h3>Trails</h3>
+            <div className="trail-picker" role="radiogroup" aria-label="Trail">
+              {mountain.trails.map((t) => (
+                <button
+                  key={t.id}
+                  role="radio"
+                  aria-checked={t.id === trail.id}
+                  className={t.id === trail.id ? 'active' : ''}
+                  onClick={() => setTrailId(t.id)}
+                >
+                  <strong>{t.name}</strong>
+                  <span className="muted">
+                    {pathLengthKm(t.path).toFixed(1)} km · {t.itineraries.length || 'no'} published{' '}
+                    {t.itineraries.length === 1 ? 'itinerary' : 'itineraries'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
+
         <h2>{trail.name}</h2>
-        <p className="muted">
-          ~{pathLengthKm(trail.path).toFixed(1)} km · {trail.duration}
-        </p>
+        <p className="muted">~{pathLengthKm(trail.path).toFixed(1)} km · {trail.duration}</p>
+        {trail.summary && <p className="trail-summary">{trail.summary}</p>}
         <div className="gpx-import">
           <label>
             {imported ? 'Replace GPX' : 'Import GPX track'}
@@ -88,12 +112,13 @@ export default function MountainPage() {
           {imported && (
             <>
               <span className="muted">Using {imported.name}</span>
-              <button className="icon" title="Back to the hand-placed trail" onClick={resetGpx}>×</button>
+              <button className="icon" title="Back to the OpenStreetMap trail" onClick={resetGpx}>×</button>
             </>
           )}
           {gpxError && <span className="error">{gpxError}</span>}
         </div>
 
+        <h3>Along the trail</h3>
         <ol className="poi-list">
           {trail.pois.map((p) => (
             <li key={p.id}>
@@ -102,7 +127,10 @@ export default function MountainPage() {
                 onClick={() => setSelectedPoiId(p.id === selectedPoiId ? undefined : p.id)}
               >
                 <span>{POI_ICON[p.kind]} {p.name}</span>
-                <span className="muted">{p.elevation} m</span>
+                <span className="muted">
+                  {p.km != null ? `km ${p.km.toFixed(1)} · ` : 'before the trail · '}
+                  {p.elevation.toLocaleString()} m
+                </span>
               </button>
               {p.id === selectedPoiId && p.note && <p className="poi-note">{p.note}</p>}
             </li>
@@ -110,7 +138,33 @@ export default function MountainPage() {
         </ol>
 
         <div className="cta">
-          <button className="primary" onClick={startPlan}>Plan your climb</button>
+          <button className="primary" onClick={() => startPlan()}>Plan your climb</button>
+          <h3>Start from an itinerary</h3>
+          <ul className="plain itinerary-list">
+            {trail.itineraries.map((it, i) => (
+              <li key={it.id}>
+                <button onClick={() => startPlan(it.id)}>
+                  <strong>{it.name}</strong>
+                  {i === 0 && <span className="tag">default</span>}
+                  <span className="muted">{it.group}{it.author ? ` (${it.author})` : ''} · {it.date}</span>
+                </button>
+                <a href={it.url} target="_blank" rel="noreferrer" className="muted">source ↗</a>
+              </li>
+            ))}
+            <li>
+              <button onClick={() => startPlan(STARTER)}>
+                <strong>Starter template</strong>
+                {trail.itineraries.length === 0 && <span className="tag">default</span>}
+                <span className="muted">Generic BMC-style stops, not from a published trip</span>
+              </button>
+            </li>
+            <li>
+              <button onClick={() => startPlan(CUSTOM)}>
+                <strong>Custom itinerary</strong>
+                <span className="muted">Start blank and pin your own stops on the trail</span>
+              </button>
+            </li>
+          </ul>
           {plans.length > 0 && (
             <>
               <h3>Your plans</h3>
@@ -118,7 +172,7 @@ export default function MountainPage() {
                 {plans.map((p) => (
                   <li key={p.id}>
                     <Link to={`/mountains/${mountain.id}/plans/${p.id}`}>{p.title}</Link>{' '}
-                    <span className="muted">{p.date}</span>
+                    <span className="muted">{getTrail(mountain, p.trailId).name} · {p.date}</span>
                   </li>
                 ))}
               </ul>
@@ -129,6 +183,8 @@ export default function MountainPage() {
       <MountainView
         mountain={mountain}
         trail={trail}
+        otherTrails={otherTrails}
+        onSelectTrail={setTrailId}
         selectedPoiId={selectedPoiId}
         onSelectPoi={(p) => setSelectedPoiId(p.id)}
         route={route}

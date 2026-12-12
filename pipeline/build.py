@@ -34,7 +34,7 @@ from pyproj import CRS, Transformer
 from rasterio.warp import Resampling, reproject
 from rasterio.transform import from_origin
 
-from common import ROOT, OUT, load_aor, to_crs, utm_crs_for
+from common import ROOT, OUT, load_aor, load_extent, to_crs, utm_crs_for
 
 
 def find_gltf_transform() -> str:
@@ -184,8 +184,8 @@ def build(slug: str, draco: bool):
     aor_m = to_crs(aor_ll, to_utm)
     ox, oy = aor_m.centroid.x, aor_m.centroid.y
 
-    # 2. Output grid = AOR bbox + buffer, square cells, capped size
-    minx, miny, maxx, maxy = aor_m.buffer(opt["buffer_m"]).bounds
+    # 2. Output grid = (AOR + trails) bbox + buffer, square cells, capped size
+    minx, miny, maxx, maxy = to_crs(load_extent(slug), to_utm).buffer(opt["buffer_m"]).bounds
     span = max(maxx - minx, maxy - miny)
     cell = max(opt["resolution_m"], span / (opt["max_grid"] - 1))
     cols = int(np.ceil((maxx - minx) / cell)) + 1

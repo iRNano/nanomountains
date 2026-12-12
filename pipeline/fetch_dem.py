@@ -21,7 +21,7 @@ from pyproj import Transformer
 from rasterio.errors import RasterioIOError
 from rasterio.merge import merge
 
-from common import load_aor, load_config, src_dir, to_crs, utm_crs_for
+from common import load_config, load_extent, src_dir, to_crs, utm_crs_for
 
 DEFAULT_ROOT = "/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com"
 
@@ -50,7 +50,7 @@ def main():
         return
 
     cfg = load_config(a.slug)
-    aor, _ = load_aor(a.slug)
+    aor = load_extent(a.slug)   # AOR + trails
     buf_m = cfg.get("build", {}).get("buffer_m", 1500) + a.extra_km * 1000
     c = aor.centroid
     utm = utm_crs_for(c.x, c.y)

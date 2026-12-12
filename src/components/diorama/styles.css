@@ -276,3 +276,9 @@
     font-size: 12px;
   }
 }
+
+.md-pick-hint {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 4;
+  background: #d9480f; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600;
+  pointer-events: none;
+}

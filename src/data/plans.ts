@@ -1,4 +1,4 @@
-import type { ClimbPlan, Mountain } from './types'
+import type { ClimbPlan, ItineraryItem, ItinerarySource, Mountain, Poi, Trail } from './types'
 
 const STORAGE_KEY = 'nanomountains.plans'
 
@@ -48,9 +48,42 @@ export function decodePlan(encoded: string): ClimbPlan | undefined {
   }
 }
 
+export const STARTER = 'starter'
+export const CUSTOM = 'custom'
+
+/** The itinerary a new plan on this trail starts with: the first published one, else the starter. */
+export const defaultSource = (trail: Trail): ItinerarySource => trail.itineraries[0]?.id ?? STARTER
+
+export function sourceLabel(trail: Trail, source?: ItinerarySource): string {
+  if (!source || source === CUSTOM) return 'Custom itinerary'
+  if (source === STARTER) return 'Starter template'
+  const p = trail.itineraries.find((i) => i.id === source)
+  return p ? `${p.group}: ${p.name}` : 'Custom itinerary'
+}
+
+/** Fresh itinerary rows (new ids) for a published preset, the starter template, or blank. */
+export function itineraryFor(trail: Trail, source: ItinerarySource): ItineraryItem[] {
+  if (source === CUSTOM) return []
+  const preset = trail.itineraries.find((i) => i.id === source)
+  if (preset) return preset.items.map((i) => ({ ...i, id: uid() }))
+  // Starter template: generic BMC-style stops pinned to this trail's POIs. Not a published plan.
+  const poi = (kind: string) => trail.pois.find((p) => p.kind === kind)?.id
+  return [
+    { id: uid(), day: 1, time: '05:00', activity: 'ETD meeting point', poiId: undefined },
+    { id: uid(), day: 1, time: '10:00', activity: 'Registration', poiId: poi('registration') },
+    { id: uid(), day: 1, time: '11:00', activity: 'Start trek', poiId: poi('jumpoff') },
+    { id: uid(), day: 1, time: '15:00', activity: 'Set up camp', poiId: poi('camp') },
+    { id: uid(), day: 2, time: '03:00', activity: 'Summit assault', poiId: poi('summit') },
+  ]
+}
+
+/** Every place a plan can point at: the mountain's POIs plus the plan's own pins. */
+export function planPois(mountain: Mountain, plan?: Pick<ClimbPlan, 'pins'>): Poi[] {
+  return [...mountain.pois, ...(plan?.pins ?? [])]
+}
+
 /** A starter plan shaped like a BMC pre-climb, so the planner is never empty. */
-export function newPlan(mountain: Mountain): ClimbPlan {
-  const trail = mountain.trails[0]
+export function newPlan(mountain: Mountain, trail: Trail = mountain.trails[0], source = defaultSource(trail)): ClimbPlan {
   const poi = (kind: string) => trail.pois.find((p) => p.kind === kind)?.id
   const crew = [
     { id: uid(), name: 'Team Leader', role: 'Team Leader' as const },
@@ -66,13 +99,10 @@ export function newPlan(mountain: Mountain): ClimbPlan {
     trailId: trail.id,
     date: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10),
     crew,
-    itinerary: [
-      { id: uid(), day: 1, time: '05:00', activity: 'ETD meeting point', poiId: undefined },
-      { id: uid(), day: 1, time: '10:00', activity: 'Registration', poiId: poi('registration') },
-      { id: uid(), day: 1, time: '11:00', activity: 'Start trek', poiId: poi('jumpoff') },
-      { id: uid(), day: 1, time: '15:00', activity: 'Set up camp', poiId: poi('camp') },
-      { id: uid(), day: 2, time: '03:00', activity: 'Summit assault', poiId: poi('summit') },
-    ],
+    itinerary: itineraryFor(trail, source),
+    itinerarySource: source,
+    itineraryEdited: false,
+    pins: [],
     gear: [
       { id: uid(), name: 'Tent (4-person)', kind: 'group', assigneeId: tl.id, packed: false },
       { id: uid(), name: 'Stove + fuel', kind: 'group', assigneeId: cook.id, packed: false },

@@ -6,7 +6,8 @@
     "https://www.openstreetmap.org/node/332020032",
     "https://www.openstreetmap.org/node/312984720",
     "https://www.openstreetmap.org/way/712312667",
-    "https://www.openstreetmap.org/relation/3625651"
+    "https://www.openstreetmap.org/relation/3625651",
+    "https://www.protectedplanet.net/5215"
   ],
   "status": "draft",
   "points": [
@@ -14,8 +15,8 @@
       "id": "summit",
       "type": "summit",
       "label": "Summit",
-      "lat": 16.5977,
-      "lon": 120.8988
+      "lat": 16.59773,
+      "lon": 120.89879
     },
     {
       "id": "jumpoff",
