@@ -55,7 +55,10 @@ Routes: `/mountains/:mountainId` (browse) and `/mountains/:mountainId/plans/:pla
 
 Every mountain uses the same 3D view, so a new mountain is just data in `src/data/mountains.ts`: a center/camera, one or more trails (`path` as `[lng, lat]` points from jump-off to summit), and POIs along the trail.
 
-The trail lines for Mt. Pulag and Mt. Batulao are **hand-placed approximations**. Replace them with a real GPX track from a club climb before relying on them.
+The trail lines and POIs for Mt. Pulag (Ambangeg) and Mt. Batulao (New Trail) come from
+GPS-traced routes on [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap
+contributors, ODbL). They have not been reviewed yet: check them against a club GPX track before
+relying on them.
 
 ## 3D diorama bundles
 
@@ -65,15 +68,23 @@ Each mountain's diorama is prebuilt from free elevation data and served from `pu
 # Needs Python 3.10+. Windows: winget install -e --id Python.Python.3.12
 # (or python.org with "Add python.exe to PATH" ticked), then open a new terminal.
 py -m pip install -r pipeline/requirements.txt     # macOS/Linux: python3 -m pip ...
-npm run terrain -- pulag --draco     # fetch DEM -> validate -> build -> validate
+
+# Windows PowerShell: call Node directly so --allow-draft and --draco reach the pipeline.
+node scripts/terrain.mjs pulag --allow-draft --draco
+
+# npm works too in shells that preserve the separator.
+npm run terrain -- pulag --draco
 ```
 
-`npm run terrain` finds Python for you (`py`, `python3` or `python`). To call the scripts directly on
-Windows, use `py pipeline/run.py ...`.
+`npm run terrain` finds Python for you (`py`, `python3` or `python`). In PowerShell, use the
+`node scripts/terrain.mjs` form above if npm drops `--allow-draft` or `--draco`. To call the scripts
+directly on Windows, use `py pipeline/run.py ...`.
 
 `run.py` refuses to build until a human sets `"status": "reviewed"` in `mountains/<id>/config.json`
-(use `--allow-draft` for a preview build). The configs for Pulag and Batulao are drafts made from the
-hand-placed coordinates above, with an auto-generated AOR. Replace it with the official boundary.
+(use `--allow-draft` for a preview build). The configs for Pulag and Batulao are drafts with
+coordinates from OpenStreetMap and waypoints.ph (URLs in each `config.json`), and an auto-generated
+AOR around the trail. Replace the AOR with the official boundary. Pulag's DENR Visitor Center is in
+Bokod, about 9 km from the summit, so it is a map POI but not a pipeline point.
 
 In VS Code, run `/add-mountain <name>` in Copilot Chat to have the **mountain-scout** agent research and
 scaffold a new mountain, then hand off to **mountain-builder**. See `AGENTS.md`.

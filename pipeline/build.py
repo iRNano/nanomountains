@@ -36,6 +36,23 @@ from rasterio.transform import from_origin
 
 from common import ROOT, OUT, load_aor, to_crs, utm_crs_for
 
+
+def find_gltf_transform() -> str:
+    found = shutil.which("gltf-transform")
+    if found:
+        return found
+
+    local_bin = ROOT / "node_modules" / ".bin"
+    for name in ("gltf-transform.cmd", "gltf-transform.exe", "gltf-transform"):
+        candidate = local_bin / name
+        if candidate.exists():
+            return str(candidate)
+
+    raise RuntimeError(
+        "gltf-transform is required for --draco; run npm install"
+    )
+
+
 DEFAULTS = {
     "buffer_m": 1500,          # terrain margin around the AOR
     "resolution_m": 30,        # output grid spacing (match your DEM)
@@ -253,7 +270,8 @@ def build(slug: str, draco: bool):
     shutil.copy(src_dir / "aor.geojson", out_dir / "aor.geojson")
 
     if draco:
-        subprocess.run(["gltf-transform", "optimize", str(glb_path), str(glb_path),
+        gltf_transform = find_gltf_transform()
+        subprocess.run([gltf_transform, "optimize", str(glb_path), str(glb_path),
                         "--compress", "draco", "--texture-compress", "webp"], check=True)
 
     update_catalog(meta, glb_path)

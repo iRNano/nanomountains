@@ -129,14 +129,14 @@ def check_source(slug: str, r: Report):
         rr, cc = np.unravel_index(np.ma.argmax(w), w.shape)
         px, py = rasterio.transform.xy(wtf, rr, cc)
         peak_m = Point(Transformer.from_crs(dem.crs, utm, always_xy=True).transform(px, py))
+        peak_lon, peak_lat = Transformer.from_crs(dem.crs, "EPSG:4326", always_xy=True).transform(px, py)
         offset = peak_m.distance(s_pt)
         peak_elev = float(w[rr, cc])
         lvl = r.ok if offset <= 300 else r.warn if offset <= 1000 else r.error
         lvl("summit_position",
             f"highest DEM point is {offset:.0f} m from the given summit ({peak_elev:.0f} m)",
             offset_m=offset, dem_peak_m=peak_elev,
-            dem_peak_lat=float(py) if dem.crs.is_geographic else None,
-            dem_peak_lon=float(px) if dem.crs.is_geographic else None)
+            dem_peak_lat=float(peak_lat), dem_peak_lon=float(peak_lon))
 
         pub = cfg.get("summit_elevation_m")
         if pub:
@@ -192,6 +192,9 @@ def print_report(slug, stage, r: Report):
     print(f"{slug} [{stage}]")
     for i in r.items:
         print(f"  {icon[i['level']]} {i['check']}: {i['message']}")
+        if i["check"] == "summit_position" and "dem_peak_lat" in i:
+            print(f"  Highest DEM coordinate: {i['dem_peak_lat']:.7f}, {i['dem_peak_lon']:.7f}")
+            print(f"  Recheck: py pipeline/validate.py {slug} --stage source --json")
 
 
 if __name__ == "__main__":

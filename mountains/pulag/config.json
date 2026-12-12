@@ -2,7 +2,11 @@
   "name": "Mt. Pulag",
   "summit_elevation_m": 2926.0,
   "sources": [
-    "src/data/mountains.ts (hand-placed approximation)"
+    "https://waypoints.ph/gpsdata_wpt_pulag.html",
+    "https://www.openstreetmap.org/node/332020032",
+    "https://www.openstreetmap.org/node/312984720",
+    "https://www.openstreetmap.org/way/712312667",
+    "https://www.openstreetmap.org/relation/3625651"
   ],
   "status": "draft",
   "points": [
@@ -10,22 +14,15 @@
       "id": "summit",
       "type": "summit",
       "label": "Summit",
-      "lat": 16.5964,
-      "lon": 120.8869
+      "lat": 16.5977,
+      "lon": 120.8988
     },
     {
       "id": "jumpoff",
       "type": "jumpoff",
-      "label": "Jump-off",
-      "lat": 16.5641,
-      "lon": 120.9062
-    },
-    {
-      "id": "registration",
-      "type": "registration",
-      "label": "DENR Visitor Center",
-      "lat": 16.5575,
-      "lon": 120.9095
+      "label": "Babadak Ranger Station (jump-off)",
+      "lat": 16.57218,
+      "lon": 120.88035
     }
   ],
   "build": {
