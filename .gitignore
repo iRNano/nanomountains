@@ -31,3 +31,4 @@ mountains/*/osm_cache.json
 
 # Vercel
 .vercel
+.env*

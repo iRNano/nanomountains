@@ -3,3 +3,4 @@
 /pipeline
 /mountains
 /.venv
+.env*
