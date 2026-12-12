@@ -1,5 +1,6 @@
 # The Python terrain pipeline runs locally; Vercel only builds the Vite app.
-pipeline
-mountains
-scripts
-.venv
+# Anchor with / so public/mountains (the built terrain bundles) is kept.
+/pipeline
+/mountains
+/.venv
+.env*
