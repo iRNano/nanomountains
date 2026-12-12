@@ -1,0 +1,36 @@
+{
+  "name": "Mt. Batulao",
+  "summit_elevation_m": 811.0,
+  "sources": [
+    "src/data/mountains.ts (hand-placed approximation)"
+  ],
+  "status": "draft",
+  "points": [
+    {
+      "id": "summit",
+      "type": "summit",
+      "label": "Summit",
+      "lat": 14.0397,
+      "lon": 120.8022
+    },
+    {
+      "id": "jumpoff",
+      "type": "jumpoff",
+      "label": "Jump-off",
+      "lat": 14.056,
+      "lon": 120.8148
+    },
+    {
+      "id": "registration",
+      "type": "registration",
+      "label": "Registration",
+      "lat": 14.0514,
+      "lon": 120.8112
+    }
+  ],
+  "build": {
+    "buffer_m": 1500,
+    "resolution_m": 30,
+    "vertical_exaggeration": 1.5
+  }
+}
