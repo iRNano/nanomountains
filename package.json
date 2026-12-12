@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "terrain": "python3 pipeline/run.py"
+    "terrain": "node scripts/terrain.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

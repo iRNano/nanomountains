@@ -62,9 +62,14 @@ The trail lines for Mt. Pulag and Mt. Batulao are **hand-placed approximations**
 Each mountain's diorama is prebuilt from free elevation data and served from `public/mountains/<id>/`.
 
 ```bash
-pip install -r pipeline/requirements.txt
+# Needs Python 3.10+. Windows: winget install -e --id Python.Python.3.12
+# (or python.org with "Add python.exe to PATH" ticked), then open a new terminal.
+py -m pip install -r pipeline/requirements.txt     # macOS/Linux: python3 -m pip ...
 npm run terrain -- pulag --draco     # fetch DEM -> validate -> build -> validate
 ```
+
+`npm run terrain` finds Python for you (`py`, `python3` or `python`). To call the scripts directly on
+Windows, use `py pipeline/run.py ...`.
 
 `run.py` refuses to build until a human sets `"status": "reviewed"` in `mountains/<id>/config.json`
 (use `--allow-draft` for a preview build). The configs for Pulag and Batulao are drafts made from the
