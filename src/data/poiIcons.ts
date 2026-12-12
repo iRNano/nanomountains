@@ -6,6 +6,8 @@ export const POI_ICON: Record<PoiKind, string> = {
   trailhead: '🥾',
   camp: '⛺',
   water: '💧',
+  shelter: '🛖',
+  village: '🏘️',
   viewpoint: '👀',
   junction: '🔀',
   summit: '🏔️',

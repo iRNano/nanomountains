@@ -7,7 +7,7 @@ A Philippine mountain guide with a pre-climb planner for clubs and groups.
 - **Fly the itinerary** steps the camera through each stop in order, so the whole group can see the climb during the pre-climb meeting.
 - **3D diorama** (Map / 3D diorama toggle): a three.js model of the mountain and its area of responsibility, with the trail or an imported GPX track on a playable timeline. POIs, itinerary stops and meals are events you can tap for details.
 - **GPX import** on the mountain page replaces the trail line on both views, with real timings when the GPX has timestamps.
-- **Several trails per mountain** (Mt. Pulag: Ambangeg, Akiki–Ambangeg, Akiki–Tawangan, Tawangan–Ambangeg, Lusod), each with its POIs listed by km along the trail.
+- **Several trails per mountain** (Mt. Pulag: Ambangeg, Akiki–Ambangeg, Akiki–Tawangan, Tawangan–Ambangeg, Lusod, Ambaguio–Ambangeg, Ambaguio–Akiki, Tinoc via Tawangan), each with its POIs listed by km along the trail.
 - **Published itineraries**: each trail starts with a default itinerary from a published source (Pinoy Mountaineer, Transit Pinas, Two Monkeys Travel Group), credited with a link. Pick another from the dropdown, use the starter template, or start a custom one.
 - **Pin a stop on the trail**: click the trail on the map or the 3D diorama to drop a pin, name it, and add it to the itinerary.
 

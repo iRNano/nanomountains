@@ -6,6 +6,8 @@ export type PoiKind =
   | 'trailhead'
   | 'camp'
   | 'water'
+  | 'shelter'
+  | 'village'
   | 'viewpoint'
   | 'junction'
   | 'summit'

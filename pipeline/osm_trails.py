@@ -14,7 +14,9 @@ Writes:
 A trail is a list of legs. Each leg is an OSM route relation or a list of ways,
 chained in order; "reverse": true flips the leg. Each leg after the first is
 trimmed to start at the vertex nearest the previous leg's end (junctions often
-sit in the middle of a way); a gap over MAX_GAP_M is an error.
+sit in the middle of a way); a gap over MAX_GAP_M is an error. A ways leg with
+"from" and "to" node ids instead takes the shortest path between those nodes over
+its ways, for routes that use only part of a long road.
 
 POI elevations come from dem.tif when it covers the point, else the OSM ele tag,
 unless trails.json gives "elevation". Run fetch_dem.py after the first run, then
@@ -25,6 +27,7 @@ Data © OpenStreetMap contributors, ODbL 1.0.
 from __future__ import annotations
 
 import argparse
+import heapq
 import json
 import math
 import time
@@ -76,6 +79,11 @@ def fetch(spec: dict) -> dict:
                 raise
             print(f"  Overpass {e.code}, retrying in {15 * (attempt + 1)} s")
             time.sleep(15 * (attempt + 1))
+        except (TimeoutError, urllib.error.URLError) as e:
+            if attempt == 3:
+                raise
+            print(f"  Overpass {e}, retrying in {15 * (attempt + 1)} s")
+            time.sleep(15 * (attempt + 1))
 
 
 def dist_m(a, b) -> float:
@@ -108,6 +116,39 @@ def chain(parts: list[list]) -> list:
             raise SystemExit(f"✗ gap of {gap:.0f} m between ways")
         out += w[i + 1:] if gap < 1 else w[i:]
     return out
+
+
+def route(elems: list[dict], frm: int, to: int) -> list:
+    """Shortest path from node frm to node to over the given ways (for legs that use
+    only part of a long road, or ways that cross each other mid-way)."""
+    coord, adj = {}, {}
+    for w in elems:
+        for n, g in zip(w["nodes"], w["geometry"]):
+            coord[n] = (g["lon"], g["lat"])
+        for a, b in zip(w["nodes"], w["nodes"][1:]):
+            dd = dist_m(coord[a], coord[b])
+            adj.setdefault(a, []).append((b, dd))
+            adj.setdefault(b, []).append((a, dd))
+    for n in (frm, to):
+        if n not in coord:
+            raise SystemExit(f"✗ node {n} is not on any of the leg's ways")
+    best, prev, pq = {frm: 0.0}, {}, [(0.0, frm)]
+    while pq:
+        dd, u = heapq.heappop(pq)
+        if u == to:
+            break
+        if dd > best[u]:
+            continue
+        for v, w in adj.get(u, []):
+            if dd + w < best.get(v, math.inf):
+                best[v], prev[v] = dd + w, u
+                heapq.heappush(pq, (dd + w, v))
+    if to not in best:
+        raise SystemExit(f"✗ no path from node {frm} to node {to} over the leg's ways")
+    seq = [to]
+    while seq[-1] != frm:
+        seq.append(prev[seq[-1]])
+    return [coord[n] for n in reversed(seq)]
 
 
 def main():
@@ -190,7 +231,10 @@ def main():
             else:
                 parts = [way_coords(ways[w]["geometry"]) for w in leg["ways"]]
                 sources += [f"https://www.openstreetmap.org/way/{w}" for w in leg["ways"]]
-            line = chain(parts)
+            if "from" in leg:
+                line = route([ways[w] for w in leg["ways"]], leg["from"], leg["to"])
+            else:
+                line = chain(parts)
             if leg.get("reverse"):
                 line = line[::-1]
             if path:
