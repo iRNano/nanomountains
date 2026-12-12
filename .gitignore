@@ -27,3 +27,4 @@ dist-ssr
 mountains/*/dem.tif
 mountains/*/imagery.tif
 __pycache__/
+mountains/*/osm_cache.json

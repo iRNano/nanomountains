@@ -34,7 +34,24 @@ from pyproj import CRS, Transformer
 from rasterio.warp import Resampling, reproject
 from rasterio.transform import from_origin
 
-from common import ROOT, OUT, load_aor, to_crs, utm_crs_for
+from common import ROOT, OUT, load_aor, load_extent, to_crs, utm_crs_for
+
+
+def find_gltf_transform() -> str:
+    found = shutil.which("gltf-transform")
+    if found:
+        return found
+
+    local_bin = ROOT / "node_modules" / ".bin"
+    for name in ("gltf-transform.cmd", "gltf-transform.exe", "gltf-transform"):
+        candidate = local_bin / name
+        if candidate.exists():
+            return str(candidate)
+
+    raise RuntimeError(
+        "gltf-transform is required for --draco; run npm install"
+    )
+
 
 DEFAULTS = {
     "buffer_m": 1500,          # terrain margin around the AOR
@@ -167,8 +184,8 @@ def build(slug: str, draco: bool):
     aor_m = to_crs(aor_ll, to_utm)
     ox, oy = aor_m.centroid.x, aor_m.centroid.y
 
-    # 2. Output grid = AOR bbox + buffer, square cells, capped size
-    minx, miny, maxx, maxy = aor_m.buffer(opt["buffer_m"]).bounds
+    # 2. Output grid = (AOR + trails) bbox + buffer, square cells, capped size
+    minx, miny, maxx, maxy = to_crs(load_extent(slug), to_utm).buffer(opt["buffer_m"]).bounds
     span = max(maxx - minx, maxy - miny)
     cell = max(opt["resolution_m"], span / (opt["max_grid"] - 1))
     cols = int(np.ceil((maxx - minx) / cell)) + 1
@@ -253,7 +270,8 @@ def build(slug: str, draco: bool):
     shutil.copy(src_dir / "aor.geojson", out_dir / "aor.geojson")
 
     if draco:
-        subprocess.run(["gltf-transform", "optimize", str(glb_path), str(glb_path),
+        gltf_transform = find_gltf_transform()
+        subprocess.run([gltf_transform, "optimize", str(glb_path), str(glb_path),
                         "--compress", "draco", "--texture-compress", "webp"], check=True)
 
     update_catalog(meta, glb_path)

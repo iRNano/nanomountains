@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, type ThreeEvent } from '@react-three/fiber'
 import { Bounds, Html, Line, OrbitControls, useGLTF } from '@react-three/drei'
+import { Vector3 } from 'three'
 import type { MountainMeta, MountainPoint, Track, TrackEvent, TrackEventInput, Vec3 } from './types'
 import { parseGpx, type GpxData } from './gpx'
 import { useHeights } from './terrain'
 import { buildTrack } from './track'
+import { makeLonLat } from './geo'
 import { usePlayback } from './usePlayback'
 import { TrackLayer } from './TrackLayer'
 import { Timeline } from './Timeline'
@@ -13,6 +15,8 @@ import './styles.css'
 
 /** Scene units are metres; the whole diorama is scaled to ~10 units wide. */
 const TARGET_SIZE = 10
+/** Pick mode: how close (screen pixels) a click must be to the track to snap onto it. */
+const PICK_PX = 24
 
 const POINT_COLORS: Record<string, string> = {
   summit: '#f5f5f4',
@@ -47,6 +51,9 @@ export interface MountainDioramaProps {
   speed?: number
   /** Show the mountain's own pins (summit, jump-off, registration) */
   showPoints?: boolean
+  /** While true, clicking the track calls onTrackPick with that spot instead of seeking */
+  pickMode?: boolean
+  onTrackPick?: (lon: number, lat: number) => void
   aorColor?: string
   className?: string
 }
@@ -130,6 +137,8 @@ export function MountainDiorama({
   pauseOnEvent = false,
   speed: initialSpeed = 600,
   showPoints = true,
+  pickMode = false,
+  onTrackPick,
   aorColor = '#facc15',
   className,
 }: MountainDioramaProps) {
@@ -137,13 +146,13 @@ export function MountainDiorama({
   const sampler = useHeights(meta, baseUrl)
   const gpxText = useGpxText(gpx, gpxUrl)
 
-  const { track, trackError } = useMemo((): { track: Track | null; trackError: string | null } => {
-    if (!meta || !sampler || (!route && !gpxText)) return { track: null, trackError: null }
+  const { track, trackError, points } = useMemo((): { track: Track | null; trackError: string | null; points: GpxData['points'] } => {
+    if (!meta || !sampler || (!route && !gpxText)) return { track: null, trackError: null, points: [] }
     try {
       const data = route ?? parseGpx(gpxText!)
-      return { track: buildTrack(meta, sampler, data, events), trackError: null }
+      return { track: buildTrack(meta, sampler, data, events), trackError: null, points: data.points }
     } catch (e) {
-      return { track: null, trackError: String(e) }
+      return { track: null, trackError: String(e), points: [] }
     }
   }, [meta, sampler, gpxText, route, events])
 
@@ -199,6 +208,39 @@ export function MountainDiorama({
     onEventClick?.(ev)
   }
 
+  // Pick mode: a click on the terrain picks the track point nearest the pointer ON SCREEN.
+  // The track is drawn over the terrain, so it can show through a ridge; the ray would hit the
+  // nearer ridge instead. If no track point is close on screen, report the terrain spot and let
+  // the page decide (it rejects clicks far from the trail).
+  const toLonLat = useMemo(() => (meta ? makeLonLat(meta) : null), [meta])
+  const terrainPick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 6 || !toLonLat || !onTrackPick) return
+    e.stopPropagation()
+    if (track) {
+      const el = e.nativeEvent.target as HTMLElement
+      const [w, h] = [el.clientWidth / 2, el.clientHeight / 2]
+      const world = e.eventObject.matrixWorld
+      const v = new Vector3()
+      let best = -1
+      let bd = PICK_PX * PICK_PX
+      track.positions.forEach(([x, y, z], i) => {
+        v.set(x, y, z).applyMatrix4(world).project(e.camera)
+        const d = ((v.x - e.pointer.x) * w) ** 2 + ((v.y - e.pointer.y) * h) ** 2
+        if (v.z < 1 && d < bd) {
+          bd = d
+          best = i
+        }
+      })
+      if (best >= 0 && points[best]) {
+        onTrackPick(points[best].lon, points[best].lat)
+        return
+      }
+    }
+    const p = e.eventObject.worldToLocal(e.point.clone())
+    const [lon, lat] = toLonLat(p.x, p.z)
+    onTrackPick(lon, lat)
+  }
+
   const scale = meta ? TARGET_SIZE / Math.max(meta.size_m.width, meta.size_m.depth) : 1
   const unit = 1 / scale
   const outline = useMemo<Vec3[]>(
@@ -237,7 +279,9 @@ export function MountainDiorama({
               >
                 <Bounds fit clip margin={1.1}>
                   <group scale={scale}>
-                    <Terrain url={`${baseUrl}/${meta.slug}/${meta.files.terrain}`} />
+                    <group onClick={pickMode && onTrackPick ? terrainPick : undefined}>
+                      <Terrain url={`${baseUrl}/${meta.slug}/${meta.files.terrain}`} />
+                    </group>
                     <Line points={outline} color={aorColor} lineWidth={8} transparent opacity={0.25} />
                     <Line points={outline} color={aorColor} lineWidth={2.5} />
                     {showPoints &&
@@ -251,6 +295,10 @@ export function MountainDiorama({
                         selectedId={selected?.id ?? null}
                         onSelect={selectEvent}
                         onTrackClick={(i) => {
+                          if (pickMode && onTrackPick && points[i]) {
+                            onTrackPick(points[i].lon, points[i].lat)
+                            return
+                          }
                           pb.setPlaying(false)
                           pb.setTime(track.elapsed[i])
                         }}
@@ -269,6 +317,8 @@ export function MountainDiorama({
                 {track && ` · ${track.name}`}
               </span>
             </div>
+
+            {pickMode && <div className="md-pick-hint">Click the trail to drop a pin</div>}
 
             {selected && track && (
               <EventCard ev={selected} track={track} onClose={close} onNavigate={selectEvent} />

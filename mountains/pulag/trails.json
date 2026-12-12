@@ -1,0 +1,76 @@
+{
+  "pois": [
+    { "id": "dvc", "osm": "way/320168583", "kind": "registration", "name": "DENR Visitor Center (Mt. Pulag PAO)", "note": "Registration and mandatory orientation in Bokod, a 20–30 min ride below Babadak." },
+    { "id": "ranger", "osm": "node/312984720", "kind": "jumpoff", "name": "Babadak Ranger Station (jump-off)", "note": "Last stop for vehicles. Hire guides here." },
+    { "id": "camp1", "osm": "node/1914649477", "kind": "camp", "name": "Camp 1" },
+    { "id": "camp2", "osm": "way/28489052@start", "kind": "camp", "name": "Camp 2", "note": "Main Ambangeg campsite. Water source about 100 m away (Pinoy Mountaineer). Camping here may be weekdays only (Transit Pinas, 2023)." },
+    { "id": "lusod-junction", "osm": "node/312985379", "kind": "junction", "name": "Lusod Trail junction" },
+    { "id": "peak3", "osm": "node/3266680871", "kind": "viewpoint", "name": "Pulag Junior (Peak 3)" },
+    { "id": "camp3", "osm": "node/3266680873", "kind": "camp", "name": "Camp 3 (Tawangan–Lusod junction)" },
+    { "id": "saddle", "osm": "node/3238428674", "kind": "camp", "name": "Saddle campsite", "note": "About 15 minutes below the summit (Pinoy Mountaineer)." },
+    { "id": "sea-of-clouds", "osm": "node/3266680872", "kind": "viewpoint", "name": "Sea of Clouds viewpoint" },
+    { "id": "summit", "osm": "node/332020032", "kind": "summit", "name": "Summit", "elevation": 2926 },
+    { "id": "akiki-jumpoff", "osm": "node/312986457", "kind": "jumpoff", "name": "Akiki jump-off (Brgy. Duacan, Kabayan)" },
+    { "id": "akiki-welcome", "osm": "node/4917828321", "kind": "registration", "name": "Mt. Pulag National Park Welcome Center (Akiki)" },
+    { "id": "tojacap", "osm": "node/1914649482", "kind": "camp", "name": "Tojacap campsite" },
+    { "id": "eddet", "osm": "node/4917828222", "kind": "camp", "name": "Eddet River campsite", "note": "Water: Eddet River (Pinoy Mountaineer)." },
+    { "id": "marlboro", "osm": "node/4917828421", "kind": "camp", "name": "Marlboro Country campsite", "note": "Water source about 20 m up the trail (Pinoy Mountaineer)." },
+    { "id": "halsema-view", "osm": "node/1914649483", "kind": "viewpoint", "name": "Viewpoint over Halsema Highway" },
+    { "id": "tawangan-jumpoff", "osm": "node/5234245922", "kind": "jumpoff", "name": "Tawangan jump-off (Brgy. Tawangan, Kabayan)", "note": "Pinoy Mountaineer names the jump-off Sitio Labang, Brgy. Tawangan." },
+    { "id": "lusod-jumpoff", "osm": "node/3485894423", "kind": "jumpoff", "name": "Lusod jump-off (Kabayan)" }
+  ],
+  "trails": [
+    {
+      "id": "ambangeg",
+      "name": "Ambangeg Trail",
+      "duration": "3–6 hrs to summit",
+      "summary": "Easiest and most popular route, from Babadak Ranger Station in Bokod.",
+      "before": ["dvc"],
+      "expect": ["ranger", "camp1", "camp2", "summit"],
+      "legs": [{ "relation": 3625651 }]
+    },
+    {
+      "id": "akiki-ambangeg",
+      "name": "Akiki–Ambangeg traverse",
+      "duration": "10–11 hrs to summit via Akiki",
+      "summary": "The steep \"killer\" trail from Kabayan up through Eddet River and Marlboro Country, down Ambangeg.",
+      "before": ["dvc"],
+      "expect": ["akiki-jumpoff", "eddet", "marlboro", "summit", "camp2", "ranger"],
+      "legs": [{ "relation": 3625649 }, { "relation": 3625651, "reverse": true }]
+    },
+    {
+      "id": "akiki-tawangan",
+      "name": "Akiki–Tawangan traverse",
+      "duration": "9–12 hrs to summit via Akiki",
+      "summary": "Up Akiki, down the mossy forest of Tawangan. Both ends are in Kabayan.",
+      "expect": ["akiki-jumpoff", "eddet", "marlboro", "summit", "camp3", "tawangan-jumpoff"],
+      "legs": [
+        { "relation": 3625649 },
+        { "ways": [28489053], "reverse": true },
+        { "ways": [320168585, 365632754, 365638785, 365646897] }
+      ]
+    },
+    {
+      "id": "tawangan-ambangeg",
+      "name": "Tawangan–Ambangeg traverse",
+      "duration": "10–12 hrs to summit via Tawangan",
+      "summary": "Rarely used mossy-forest trail from Brgy. Tawangan, Kabayan; leech-heavy. Check trail status with the park first.",
+      "before": ["dvc"],
+      "expect": ["tawangan-jumpoff", "camp3", "summit", "camp2", "ranger"],
+      "legs": [
+        { "ways": [320168585, 365632754, 365638785, 365646897], "reverse": true },
+        { "ways": [28489053] },
+        { "relation": 3625651, "reverse": true }
+      ]
+    },
+    {
+      "id": "lusod",
+      "name": "Lusod Trail (Kabayan)",
+      "duration": "not published",
+      "summary": "From Lusod, Kabayan, joining Ambangeg above Camp 2. No published itinerary found yet.",
+      "before": ["dvc"],
+      "expect": ["lusod-jumpoff", "lusod-junction", "summit"],
+      "legs": [{ "relation": 4847664, "reverse": true }, { "relation": 3625651 }]
+    }
+  ]
+}

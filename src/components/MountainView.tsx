@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import MountainMap, { type MapStop } from './MountainMap'
 import type { GpxData } from './diorama/gpx'
 import type { TrackEvent, TrackEventInput } from './diorama/types'
-import type { Mountain, Poi, Trail } from '../data/types'
+import type { LngLat, Mountain, Poi, Trail } from '../data/types'
 
 // three.js is ~600 KB, so the diorama loads only when someone opens it.
 const MountainDiorama = lazy(() => import('./diorama/MountainDiorama'))
@@ -13,9 +13,17 @@ const MODE_KEY = 'nanomountains.view'
 interface Props {
   mountain: Mountain
   trail: Trail
+  /** map markers; defaults to the trail's POIs */
+  pois?: Poi[]
   selectedPoiId?: string
   onSelectPoi?: (poi: Poi) => void
   stops?: MapStop[]
+  otherTrails?: Trail[]
+  onSelectTrail?: (trailId: string) => void
+  /** while true, clicking the map or the 3D track calls onPick */
+  pickMode?: boolean
+  /** toleranceKm: how far from the trail a click may land (the 3D view is coarser) */
+  onPick?: (coord: LngLat, toleranceKm: number) => void
   /** diorama: route to animate (trail line or imported GPX) */
   route: GpxData
   /** diorama: events on the timeline */
@@ -52,9 +60,14 @@ export default function MountainView(p: Props) {
         <MountainMap
           mountain={p.mountain}
           trail={p.trail}
+          pois={p.pois}
           stops={p.stops}
           selectedPoiId={p.selectedPoiId}
           onSelectPoi={p.onSelectPoi}
+          otherTrails={p.otherTrails}
+          onSelectTrail={p.onSelectTrail}
+          pickMode={p.pickMode}
+          onPick={(c) => p.onPick?.(c, 0.5)}
         />
       ) : (
         <Suspense fallback={<div className="view-loading">Loading 3D diorama…</div>}>
@@ -67,6 +80,8 @@ export default function MountainView(p: Props) {
             onEvent={p.onEvent}
             onClose={p.onEventClose}
             showPoints={false}
+            pickMode={p.pickMode}
+            onTrackPick={(lon, lat) => p.onPick?.([lon, lat], 1)}
           />
         </Suspense>
       )}

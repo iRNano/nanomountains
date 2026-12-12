@@ -3,9 +3,10 @@
 // main bundle doesn't pull in three.js.
 import { haversine, type GpxData, type GpxPoint } from '../components/diorama/gpx'
 import type { TrackEventInput } from '../components/diorama/types'
-import type { ClimbPlan, Trail } from '../data/types'
+import type { ClimbPlan, Poi, Trail } from '../data/types'
+import { snapToPath } from './geo'
 
-/** Hand-placed trails have few vertices; densify so the line hugs the terrain. */
+/** Trail lines are simplified; densify so the line hugs the terrain. */
 const STEP_M = 25
 
 function densify(points: GpxPoint[]): GpxPoint[] {
@@ -35,8 +36,13 @@ export function routeFor(trail: Trail, imported?: GpxData): GpxData {
 
 export const poiEventId = (poiId: string) => `poi-${poiId}`
 
-export function poiEvents(trail: Trail): TrackEventInput[] {
-  return trail.pois.map((p) => ({
+/** Further than this from the trail line, a POI isn't drawn on the 3D track (it would snap to the wrong spot). */
+const ON_TRAIL_KM = 0.3
+
+export const isOnTrail = (trail: Trail, p: Poi) => snapToPath(trail.path, p.coord).offKm <= ON_TRAIL_KM
+
+export function poiEvents(trail: Trail, pins: Poi[] = []): TrackEventInput[] {
+  return [...trail.pois.filter((p) => p.km != null), ...pins.filter((p) => isOnTrail(trail, p))].map((p) => ({
     id: poiEventId(p.id),
     title: p.name,
     kind: p.kind,
@@ -47,9 +53,10 @@ export function poiEvents(trail: Trail): TrackEventInput[] {
   }))
 }
 
-/** Itinerary stops and meals pinned to POIs become events labelled "D1 10:00". */
-export function planEvents(plan: ClimbPlan, trail: Trail): TrackEventInput[] {
-  const poi = (id?: string) => trail.pois.find((p) => p.id === id)
+/** Itinerary stops and meals pinned to on-trail POIs become events labelled "D1 10:00". */
+export function planEvents(plan: ClimbPlan, trail: Trail, pois: Poi[]): TrackEventInput[] {
+  const onTrail = new Map(pois.filter((p) => isOnTrail(trail, p)).map((p) => [p.id, p]))
+  const poi = (id?: string) => (id ? onTrail.get(id) : undefined)
   const out: TrackEventInput[] = []
   for (const item of plan.itinerary) {
     const p = poi(item.poiId)

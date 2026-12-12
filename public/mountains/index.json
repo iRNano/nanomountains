@@ -1,0 +1,22 @@
+{
+  "mountains": [
+    {
+      "slug": "batulao",
+      "name": "Mt. Batulao",
+      "summit_m": 782,
+      "aor_km2": 17.08,
+      "status": "draft",
+      "aor_is_draft": true,
+      "glb_kb": 227
+    },
+    {
+      "slug": "pulag",
+      "name": "Mt. Pulag",
+      "summit_m": 2917,
+      "aor_km2": 116.02,
+      "status": "draft",
+      "aor_is_draft": false,
+      "glb_kb": 484
+    }
+  ]
+}

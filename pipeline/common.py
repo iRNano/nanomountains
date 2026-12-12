@@ -33,6 +33,16 @@ def load_aor(slug: str):
     return shape(feat["geometry"]), feat.get("properties", {}) or {}
 
 
+def load_extent(slug: str):
+    """AOR plus any trail lines (trails.geojson): the area the terrain must cover."""
+    aor, _ = load_aor(slug)
+    p = src_dir(slug) / "trails.geojson"
+    if not p.exists():
+        return aor
+    lines = [shape(f["geometry"]) for f in json.loads(p.read_text())["features"]]
+    return shapely.union_all([aor, *lines])
+
+
 def utm_crs_for(lon: float, lat: float) -> CRS:
     zone = int((lon + 180) // 6) + 1
     return CRS.from_epsg((32600 if lat >= 0 else 32700) + zone)
